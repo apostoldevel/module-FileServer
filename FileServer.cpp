@@ -139,10 +139,9 @@ void FileServer::do_get(const HttpRequest& req, HttpResponse& resp)
     auto local_path = files_path_ / rel_path / name;
 
     // File already on disk — sendfile(2) zero-copy. Only the module's own
-    // (public) session skips the database: a user session is a bare string
-    // until api.authorize() has said 't' (v1 CFileServer::DoGetFile, OnContinue),
-    // and a valid session is not a right to this file — the cache holds copies
-    // of every tenant's files, so the read bit is asked for as well.
+    // (public) session skips the database: a user session is sent only after
+    // api.authorize() has said 't' and api.decode_file_access() has granted the
+    // read bit of this file (v1 CFileServer::DoGetFile, OnContinue).
     std::error_code ec;
     if (std::filesystem::is_regular_file(local_path, ec) && !ec) {
         resp.set_deferred(true);
@@ -317,11 +316,10 @@ bool FileServer::readable(const PgResult& res)
 // but the session is a user's — ask the database first, sendfile(2) on 't'.
 //
 // Two statements on one connection: api.authorize() binds the session to the
-// connection, api.decode_file_access() then answers for that user. The second
-// one is what the cold path gets for free from api.get_file(): the cache is
-// shared by every tenant, so a valid session alone would hand a file to anyone
-// who knows its path once anybody has fetched it. Requires db-platform 1.2.22;
-// on an older platform the statement fails and the answer is 500, not the file.
+// connection, api.decode_file_access() then returns the read bit of this file
+// for that user — the same per-file check the cold path gets from
+// api.get_file(). Requires db-platform 1.2.22; on an older platform the
+// statement fails and the answer is 500.
 
 void FileServer::authorize_and_serve(std::string_view session,
                                      std::string_view name, std::string_view path,

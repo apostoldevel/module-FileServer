@@ -50,7 +50,7 @@ Host: localhost:8080
 Related modules
 -
 - **[PGFile](https://github.com/apostoldevel/module-PGFile)** — populates the filesystem: listens to PostgreSQL NOTIFY and writes files to disk when `db.file` records change
-- **db-platform `file` module** — database layer: `db.file` table, UNIX-like permissions, `api.get_file`, REST endpoints. **Requires db-platform 1.2.22 or later:** a file already in the disk cache is served only after `api.decode_file_access()` says the user may read it — on an older platform that call fails and the request answers 500, never the file. The cold path on such a platform still has no per-file barrier of its own (db-platform patch `P00000022` added it), so the requirement is on the platform, not a courtesy
+- **db-platform `file` module** — database layer: `db.file` table, UNIX-like permissions, `api.get_file`, REST endpoints. **Requires db-platform 1.2.22 or later:** a file already in the disk cache is served only after `api.decode_file_access()` says the user may read it — on an older platform that call fails and the request answers 500. The per-file check of the cold path is done by `api.get_file` (db-platform patch `P00000022`)
 
 Installation
 -

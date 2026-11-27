@@ -22,7 +22,7 @@ class Application;
 //
 // Worker module that serves files from db.file over HTTP.
 //
-// Mirrors v1 CFileServer from debt-master.
+// Port of the v1 CFileServer.
 //
 // Request flow:
 //   GET /file/some/path/document.pdf
